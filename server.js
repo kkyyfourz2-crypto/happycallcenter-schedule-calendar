@@ -102,3 +102,13 @@ async function connectDB() {
   }
 }
 connectDB();
+
+// 저장소가 일시정지되지 않도록 1시간마다 실제로 조회한다
+setInterval(async () => {
+  if (!db) return;
+  try {
+    await db.collection('settings').findOne({ _id: 'employees' });
+    await db.command({ ping: 1 });
+    console.log('DB keepalive OK');
+  } catch (e) { console.error('DB keepalive 실패:', e.message); }
+}, 60 * 60 * 1000);
